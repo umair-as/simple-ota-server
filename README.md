@@ -117,6 +117,23 @@ The CA is generated once and reused for all server and device certificates. Rege
 # Creates: certs/devices/<device-id>.crt, <device-id>.key
 ```
 
+**Sign a device's own request** — for keys that must not leave the device, such as a TPM key:
+
+```bash
+./scripts/sign-device-csr.sh gateway.csr <device-id>
+# Creates: certs/devices/<device-id>.crt (client login only, valid for 1 year)
+DAYS_VALID=90 ./scripts/sign-device-csr.sh gateway.csr <device-id> --force   # renew
+```
+
+The request's common name must match `<device-id>`. With [tpm-ops](https://github.com/umair-as/tpm-ops), the device creates its key and request like this:
+
+```bash
+tpm-ops key create --algo ecc --persist 0x81000010
+tpm-ops key csr 0x81000010 --cn <device-id> --out gateway.csr
+```
+
+Use an ECC key: tpm-ops RSA keys cannot sign TLS 1.3 handshakes. These certificates are for logging in only. To encrypt RAUC bundles for a device, use a separate certificate.
+
 **Verify certificate chain** — checks CA, server, and all device certs:
 
 ```bash

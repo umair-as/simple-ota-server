@@ -18,6 +18,7 @@ curl http://127.0.0.1:8080/health   # dashboard port; device port is :8443 (mTLS
 ./scripts/generate-ca.sh [dir] [--force] [--import <dir>]   # CA is created once; --force invalidates every issued device cert
 ./scripts/generate-server-cert.sh certs <dns-name> [ip]
 ./scripts/generate-device-cert.sh <device-id>
+./scripts/sign-device-csr.sh <request.csr> <device-id> [dir] [--force]   # device keeps its key (TPM); clientAuth only, 1 year
 ./scripts/verify-chain.sh                                    # checks ca -> server/device consistency
 ```
 
