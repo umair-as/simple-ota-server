@@ -48,7 +48,8 @@ cp "$CSR" "$TMP/request.csr"
 VERIFY="$(openssl req -in "$TMP/request.csr" -verify -noout 2>&1)" || VERIFY=""
 [[ "$VERIFY" == *"verify OK"* ]] || die "the request's signature is not valid"
 
-# The operator states which device this is; the request must agree.
+# The operator states which device this is. This check catches mix-ups; the
+# certificate's subject is set from the device ID below, not from the request.
 SUBJECT="$(openssl req -in "$TMP/request.csr" -noout -subject -nameopt multiline)"
 CN="$(sed -n 's/^ *commonName *= //p' <<<"$SUBJECT")"
 [[ "$CN" == "$DEVICE_ID" ]] || die "the request is for '$CN', not '$DEVICE_ID'"
@@ -64,7 +65,7 @@ elif ! grep -qE '^ASN1 OID: (prime256v1|secp384r1)$' <<<"$KEY_INFO"; then
     die "unsupported key type (use RSA, P-256 or P-384)"
 fi
 
-# Extensions come from here, never from the request.
+# Subject and extensions come from here, never from the request.
 cat > "$TMP/device.ext" <<EOF_EXT
 basicConstraints = critical, CA:FALSE
 keyUsage = critical, digitalSignature
@@ -73,7 +74,7 @@ subjectKeyIdentifier = hash
 authorityKeyIdentifier = keyid
 EOF_EXT
 
-openssl x509 -req -in "$TMP/request.csr" -sha256 -days "$DAYS_VALID" \
+openssl x509 -req -in "$TMP/request.csr" -subj "/CN=$DEVICE_ID" -sha256 -days "$DAYS_VALID" \
     -CA "$CERTS_DIR/ca.crt" -CAkey "$CERTS_DIR/ca.key" \
     -CAserial "$TMP/ca.srl" -CAcreateserial \
     -extfile "$TMP/device.ext" -out "$TMP/device.crt"

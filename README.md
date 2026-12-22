@@ -125,7 +125,7 @@ The CA is generated once and reused for all server and device certificates. Rege
 DAYS_VALID=90 ./scripts/sign-device-csr.sh gateway.csr <device-id> --force   # renew
 ```
 
-The request's common name must match `<device-id>`. With [tpm-ops](https://github.com/umair-as/tpm-ops), the device creates its key and request like this:
+The request's common name must match `<device-id>`, which is the only name that goes into the certificate. Needs OpenSSL 3. With [tpm-ops](https://github.com/umair-as/tpm-ops), the device creates its key and request like this:
 
 ```bash
 tpm-ops key create --algo ecc --persist 0x81000010
